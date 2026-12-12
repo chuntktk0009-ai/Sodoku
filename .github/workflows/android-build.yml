@@ -14,21 +14,33 @@ jobs:
 
     steps:
       - name: 1. Checkout source code
+        id: checkout
         uses: actions/checkout@v4
 
       - name: Set up JDK 21 (compatible with AGP 9.1.1 & Gradle 9.3.1)
+        id: jdk
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
+      - name: Configure Android SDK & Licenses
+        id: android_sdk
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_DIR" ]; then
+            echo "ERROR: Android SDK directory not found at $SDK_DIR"
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          mkdir -p "$SDK_DIR/licenses"
+          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n8933bad161af4178b1185d1a37fbf41ea5269c55\nd56f5187479451eabf01fb78af6dfcb131a6481e\n" > "$SDK_DIR/licenses/android-sdk-license"
+          printf "\n84831b9409646a918e30573bab4c9c91346d8abd\n504667f4c0de7af1a06de9f4b1727b84351f2910\n" > "$SDK_DIR/licenses/android-sdk-preview-license"
+          echo "Using Android SDK at: $SDK_DIR"
 
       - name: Prepare CI debug keystore (gitignored locally)
+        id: keystore
         run: |
           if [ ! -f debug.keystore ]; then
             keytool -genkeypair -noprompt \
@@ -41,15 +53,28 @@ jobs:
               -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
+          ls -lh debug.keystore
 
-      - name: Set up Gradle & Cache
-        uses: gradle/actions/setup-gradle@v4
+      - name: Cache Gradle packages
+        id: gradle_cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', '**/libs.versions.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
 
       - name: 2. Validate Gradle Wrapper
         id: wrapper
         run: |
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            echo "gradle-wrapper.jar missing, regenerating via system gradle..."
+            gradle wrapper --gradle-version 9.3.1
+          fi
           chmod +x ./gradlew
-          ./gradlew --version
+          ./gradlew --version --no-daemon
 
       - name: 3. Verify Project Structure
         id: structure
@@ -140,6 +165,11 @@ jobs:
               echo "Cuộn xuống mục **Artifacts** bên dưới trang workflow này và tải **ChiBi-Sudoku-debug**."
             else
               echo "## BUILD FAILED - ChiBi Sudoku"
+              echo "- **Checkout:** ${{ steps.checkout.outcome }}"
+              echo "- **JDK 21:** ${{ steps.jdk.outcome }}"
+              echo "- **Android SDK:** ${{ steps.android_sdk.outcome }}"
+              echo "- **CI Keystore:** ${{ steps.keystore.outcome }}"
+              echo "- **Gradle Cache:** ${{ steps.gradle_cache.outcome }}"
               echo "- **Gradle Wrapper:** ${{ steps.wrapper.outcome }}"
               echo "- **Project Structure:** ${{ steps.structure.outcome }}"
               echo "- **Gradle Config:** ${{ steps.config.outcome }}"
