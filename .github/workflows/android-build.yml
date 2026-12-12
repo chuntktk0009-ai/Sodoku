@@ -25,15 +25,34 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
+      - name: Prepare CI debug keystore (gitignored locally)
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -noprompt \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Set up Gradle & Cache
         uses: gradle/actions/setup-gradle@v4
 
       - name: 2. Validate Gradle Wrapper
+        id: wrapper
         run: |
           chmod +x ./gradlew
           ./gradlew --version
 
       - name: 3. Verify Project Structure
+        id: structure
         run: |
           test -f settings.gradle.kts
           test -f build.gradle.kts
@@ -42,25 +61,31 @@ jobs:
           test -f gradle/libs.versions.toml
 
       - name: 4 & 5. Check Gradle Configuration & Help
+        id: config
         run: |
           ./gradlew help --no-daemon
           ./gradlew :app:tasks --group=build --no-daemon
 
       - name: 6. Compile Kotlin (Debug)
+        id: compile
         run: ./gradlew :app:compileDebugKotlin --no-daemon
 
       - name: 7. Run Unit & Robolectric Tests
+        id: tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon
 
       - name: 8. Run Android Lint
+        id: lint
         run: ./gradlew :app:lintDebug --no-daemon
 
       - name: 9 & 10. Verify Dependencies & Android Configuration
+        id: deps
         run: |
           ./gradlew :app:dependencies --configuration debugRuntimeClasspath --no-daemon > /dev/null
           ./gradlew :app:signingReport --no-daemon > /dev/null
 
       - name: 11. Build Debug APK
+        id: build
         run: ./gradlew :app:assembleDebug --no-daemon
 
       - name: 12. Verify Generated APK
@@ -81,7 +106,6 @@ jobs:
           echo "apk_size=$SIZE" >> "$GITHUB_OUTPUT"
           echo "APK verified: $OUT_APK ($SIZE bytes)"
 
-          # Inspect package metadata using apkanalyzer or aapt2 if available in Android SDK
           if [ -n "${ANDROID_HOME:-}" ]; then
             AAPT2=$(find "$ANDROID_HOME/build-tools" -name "aapt2" 2>/dev/null | sort -V | tail -n 1 || true)
             if [ -n "$AAPT2" ]; then
@@ -104,10 +128,11 @@ jobs:
           {
             if [ "${{ job.status }}" = "success" ]; then
               echo "## BUILD SUCCESS - ChiBi Sudoku"
-              echo "- **Gradle & Wrapper Check:** Passed"
-              echo "- **Kotlin Compilation:** Passed"
-              echo "- **Unit & Robolectric Tests:** Passed"
-              echo "- **Android Lint:** Passed"
+              echo "- **Gradle & Wrapper Check:** ${{ steps.wrapper.outcome }}"
+              echo "- **Kotlin Compilation:** ${{ steps.compile.outcome }}"
+              echo "- **Unit & Robolectric Tests:** ${{ steps.tests.outcome }}"
+              echo "- **Android Lint:** ${{ steps.lint.outcome }}"
+              echo "- **Build Debug APK:** ${{ steps.build.outcome }}"
               echo "- **Debug APK:** \`ChiBi-Sudoku-debug.apk\` (${{ steps.verify_apk.outputs.apk_size }} bytes)"
               echo "- **Package ID:** \`com.aistudio.chibisudoku.kawaii\`"
               echo ""
@@ -115,6 +140,14 @@ jobs:
               echo "Cuộn xuống mục **Artifacts** bên dưới trang workflow này và tải **ChiBi-Sudoku-debug**."
             else
               echo "## BUILD FAILED - ChiBi Sudoku"
-              echo "Một trong các bước kiểm tra bắt buộc (Gradle, Unit Test, Lint hoặc Assemble) đã thất bại. Vui lòng xem chi tiết log ở bước bị lỗi."
+              echo "- **Gradle Wrapper:** ${{ steps.wrapper.outcome }}"
+              echo "- **Project Structure:** ${{ steps.structure.outcome }}"
+              echo "- **Gradle Config:** ${{ steps.config.outcome }}"
+              echo "- **Kotlin Compile:** ${{ steps.compile.outcome }}"
+              echo "- **Unit & Robolectric Tests:** ${{ steps.tests.outcome }}"
+              echo "- **Android Lint:** ${{ steps.lint.outcome }}"
+              echo "- **Dependencies & Signing:** ${{ steps.deps.outcome }}"
+              echo "- **Build APK:** ${{ steps.build.outcome }}"
+              echo "- **Verify APK:** ${{ steps.verify_apk.outcome }}"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
