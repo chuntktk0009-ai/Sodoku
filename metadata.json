@@ -1,0 +1,6 @@
+{
+  "name": "ChiBi Sudoku",
+  "description": "ChiBi Sudoku - Bé vui học tư duy: Kid-friendly offline Sudoku puzzle game with cute chibi animals and numbers mode for ages 4-10.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
