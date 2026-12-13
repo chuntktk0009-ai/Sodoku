@@ -91,49 +91,189 @@ data class AchievementBadge(
 object ProgressCatalog {
 
     /**
-     * 32 handcrafted progressive levels across all 4 age groups (8 per group)
+     * 120 progressive levels across all 4 age groups (30 levels per age group)
      * plus procedural endless generator for unlimited replayability.
      */
     val curatedLevels: List<LevelSpec> = buildList {
-        // Cấp 1: Bé Tập Chơi (4-5 tuổi) -> 2x2 & 3x3 Latin
-        add(LevelSpec(1, AgeGroup.BEGINNER, 1, "Khởi động 2×2", GridSpec.GRID_2X2, 2, DifficultyTier.EASY, 99, 30))
-        add(LevelSpec(2, AgeGroup.BEGINNER, 2, "Tìm bạn Gà Con", GridSpec.GRID_2X2, 2, DifficultyTier.EASY, 99, 30))
-        add(LevelSpec(3, AgeGroup.BEGINNER, 3, "Thỏ Hồng dạo chơi", GridSpec.GRID_2X2, 1, DifficultyTier.MEDIUM, 99, 40))
-        add(LevelSpec(4, AgeGroup.BEGINNER, 4, "Vườn hoa 3×3", GridSpec.GRID_3X3, 6, DifficultyTier.EASY, 99, 45))
-        add(LevelSpec(5, AgeGroup.BEGINNER, 5, "Hàng ngang kỳ diệu", GridSpec.GRID_3X3, 5, DifficultyTier.EASY, 99, 50))
-        add(LevelSpec(6, AgeGroup.BEGINNER, 6, "Cột dọc thẳng tắp", GridSpec.GRID_3X3, 4, DifficultyTier.EASY, 99, 55))
-        add(LevelSpec(7, AgeGroup.BEGINNER, 7, "Bộ ba thân thiết", GridSpec.GRID_3X3, 3, DifficultyTier.MEDIUM, 99, 60))
-        add(LevelSpec(8, AgeGroup.BEGINNER, 8, "Thử thách Bé Tập Chơi", GridSpec.GRID_3X3, 3, DifficultyTier.MEDIUM, 99, 70))
+        val beginnerTitles = listOf(
+            "Khởi động 2×2", "Tìm bạn Gà Con", "Thỏ Hồng dạo chơi", "Gấu Nâu ăn mật",
+            "Nắng mai rực rỡ", "Đám mây bông", "Hoa cúc nhỏ xinh", "Bước đầu tự tin",
+            "Vườn hoa 3×3", "Hàng ngang kỳ diệu", "Cột dọc thẳng tắp", "Bộ ba thân thiết",
+            "Cánh đồng gió mát", "Đôi bạn cùng tiến", "Vòng tròn kẹo ngọt", "Hồ sen buổi sáng",
+            "Ngôi nhà nhỏ xinh", "Bướm vàng bay lượn", "Cầu trượt công viên", "Trò chơi xếp hình",
+            "Chiếc dù sắc màu", "Bữa tiệc trà chiều", "Đèn lồng lung linh", "Bầu trời đầy sao",
+            "Chuyến tàu tuổi thơ", "Khu vườn bí mật", "Nốt nhạc vui tươi", "Đỉnh đồi chong chóng",
+            "Khám phá ô trống", "Nhà vô địch Tập Chơi"
+        )
+        for (n in 1..30) {
+            val is2x2 = n <= 8
+            val grid = if (is2x2) GridSpec.GRID_2X2 else GridSpec.GRID_3X3
+            val clues = if (is2x2) {
+                when {
+                    n <= 5 -> 2
+                    else -> 1
+                }
+            } else {
+                when {
+                    n <= 13 -> 6
+                    n <= 19 -> 5
+                    n <= 25 -> 4
+                    else -> 3
+                }
+            }
+            val tier = if ((is2x2 && n <= 5) || (!is2x2 && n <= 22)) DifficultyTier.EASY else DifficultyTier.MEDIUM
+            add(
+                LevelSpec(
+                    id = n,
+                    ageGroup = AgeGroup.BEGINNER,
+                    levelNumberInGroup = n,
+                    titleVi = beginnerTitles[n - 1],
+                    gridSpec = grid,
+                    targetClues = clues,
+                    difficultyTier = tier,
+                    maxHints = 99,
+                    rewardPoints = 25 + n * 2
+                )
+            )
+        }
 
-        // Cấp 2: Bé Khám Phá (5-6 tuổi) -> 4x4 (2x2 boxes)
-        add(LevelSpec(9, AgeGroup.EXPLORER, 1, "Ngôi nhà 4×4 đầu tiên", GridSpec.GRID_4X4, 11, DifficultyTier.EASY, 6, 75))
-        add(LevelSpec(10, AgeGroup.EXPLORER, 2, "Bốn bạn cùng lớp", GridSpec.GRID_4X4, 10, DifficultyTier.EASY, 6, 80))
-        add(LevelSpec(11, AgeGroup.EXPLORER, 3, "Khám phá vùng 2×2", GridSpec.GRID_4X4, 9, DifficultyTier.EASY, 5, 85))
-        add(LevelSpec(12, AgeGroup.EXPLORER, 4, "Cáo Cam nhanh trí", GridSpec.GRID_4X4, 8, DifficultyTier.MEDIUM, 5, 90))
-        add(LevelSpec(13, AgeGroup.EXPLORER, 5, "Suối mát mùa hè", GridSpec.GRID_4X4, 7, DifficultyTier.MEDIUM, 4, 95))
-        add(LevelSpec(14, AgeGroup.EXPLORER, 6, "Bí mật ô trống", GridSpec.GRID_4X4, 7, DifficultyTier.MEDIUM, 4, 100))
-        add(LevelSpec(15, AgeGroup.EXPLORER, 7, "Đỉnh đồi Gió Mát", GridSpec.GRID_4X4, 6, DifficultyTier.HARD, 3, 110))
-        add(LevelSpec(16, AgeGroup.EXPLORER, 8, "Kho báu Khám Phá", GridSpec.GRID_4X4, 5, DifficultyTier.HARD, 3, 120))
+        val explorerTitles = listOf(
+            "Ngôi nhà 4×4 đầu tiên", "Bốn bạn cùng lớp", "Khám phá vùng 2×2", "Cáo Cam nhanh trí",
+            "Suối mát mùa hè", "Bí mật ô trống", "Đỉnh đồi Gió Mát", "Thung lũng hoa hồng",
+            "Đoàn tàu kẹo dẻo", "Bốn mùa rực rỡ", "Sân chơi cầu vồng", "Đảo ngọc xanh biếc",
+            "Chiếc hộp phép thuật", "Ếch Xanh nhảy múa", "Cánh buồm ra khơi", "Khu rừng cổ tích",
+            "Bầu trời khinh khí cầu", "Vườn táo chín đỏ", "Ốc đảo yên bình", "Cây cầu gỗ nhỏ",
+            "Hang động pha lê", "Trạm vũ trụ mini", "Lâu đài cát biển", "Ngọn hải đăng sáng",
+            "Đêm hội trăng rằm", "Chuyến phiêu lưu mới", "Thám tử 4×4 tài ba", "Đường đua tốc độ",
+            "Đỉnh núi tuyết trắng", "Kho báu Khám Phá"
+        )
+        for (n in 1..30) {
+            val clues = when {
+                n <= 5 -> 11
+                n <= 10 -> 10
+                n <= 15 -> 9
+                n <= 20 -> 8
+                n <= 25 -> 7
+                n <= 28 -> 6
+                else -> 5
+            }
+            val tier = when {
+                n <= 10 -> DifficultyTier.EASY
+                n <= 22 -> DifficultyTier.MEDIUM
+                else -> DifficultyTier.HARD
+            }
+            val hints = when (tier) {
+                DifficultyTier.EASY -> 6
+                DifficultyTier.MEDIUM -> 4
+                DifficultyTier.HARD -> 3
+            }
+            add(
+                LevelSpec(
+                    id = 30 + n,
+                    ageGroup = AgeGroup.EXPLORER,
+                    levelNumberInGroup = n,
+                    titleVi = explorerTitles[n - 1],
+                    gridSpec = GridSpec.GRID_4X4,
+                    targetClues = clues,
+                    difficultyTier = tier,
+                    maxHints = hints,
+                    rewardPoints = 70 + n * 3
+                )
+            )
+        }
 
-        // Cấp 3: Bé Thông Minh (6-8 tuổi) -> 6x6 (2x3 boxes)
-        add(LevelSpec(17, AgeGroup.SMART, 1, "Làm quen bảng 6×6", GridSpec.GRID_6X6, 24, DifficultyTier.EASY, 5, 120))
-        add(LevelSpec(18, AgeGroup.SMART, 2, "Sáu bạn rừng xanh", GridSpec.GRID_6X6, 22, DifficultyTier.EASY, 5, 130))
-        add(LevelSpec(19, AgeGroup.SMART, 3, "Vùng 2×3 thần kỳ", GridSpec.GRID_6X6, 20, DifficultyTier.EASY, 4, 140))
-        add(LevelSpec(20, AgeGroup.SMART, 4, "Voi Xanh tinh mắt", GridSpec.GRID_6X6, 18, DifficultyTier.MEDIUM, 4, 150))
-        add(LevelSpec(21, AgeGroup.SMART, 5, "Cầu vồng sáu sắc", GridSpec.GRID_6X6, 17, DifficultyTier.MEDIUM, 3, 160))
-        add(LevelSpec(22, AgeGroup.SMART, 6, "Thám tử nhí", GridSpec.GRID_6X6, 15, DifficultyTier.MEDIUM, 3, 170))
-        add(LevelSpec(23, AgeGroup.SMART, 7, "Mê cung 6×6", GridSpec.GRID_6X6, 14, DifficultyTier.HARD, 2, 185))
-        add(LevelSpec(24, AgeGroup.SMART, 8, "Ngôi sao Thông Minh", GridSpec.GRID_6X6, 12, DifficultyTier.HARD, 2, 200))
+        val smartTitles = listOf(
+            "Làm quen bảng 6×6", "Sáu bạn rừng xanh", "Vùng 2×3 thần kỳ", "Voi Xanh tinh mắt",
+            "Cầu vồng sáu sắc", "Thám tử nhí", "Mê cung 6×6", "Khu rừng trúc xanh",
+            "Chuyến du hành sao Hỏa", "Đại dương kỳ thú", "Bản giao hưởng rừng", "Vườn bách thú vui",
+            "Thị trấn bánh ngọt", "Hành tinh kẹo bông", "Sáu ngọn đèn sáng", "Đoàn thám hiểm nhỏ",
+            "Đấu trường trí tuệ", "Bí ẩn kim tự tháp", "Mật mã hoa anh đào", "Cánh cổng thời gian",
+            "Ngọn gió phương Bắc", "Dòng sông ngân hà", "Phòng thí nghiệm vui", "Học viện ChiBi",
+            "Thử thách sáu chiều", "Chiến lược gia nhí", "Đỉnh cao suy luận", "Chìa khóa vàng",
+            "Bản đồ kho báu 6×6", "Ngôi sao Thông Minh"
+        )
+        for (n in 1..30) {
+            val clues = when {
+                n <= 4 -> 25
+                n <= 8 -> 23
+                n <= 12 -> 21
+                n <= 16 -> 19
+                n <= 20 -> 17
+                n <= 24 -> 15
+                n <= 28 -> 13
+                else -> 12
+            }
+            val tier = when {
+                n <= 10 -> DifficultyTier.EASY
+                n <= 22 -> DifficultyTier.MEDIUM
+                else -> DifficultyTier.HARD
+            }
+            val hints = when (tier) {
+                DifficultyTier.EASY -> 5
+                DifficultyTier.MEDIUM -> 3
+                DifficultyTier.HARD -> 2
+            }
+            add(
+                LevelSpec(
+                    id = 60 + n,
+                    ageGroup = AgeGroup.SMART,
+                    levelNumberInGroup = n,
+                    titleVi = smartTitles[n - 1],
+                    gridSpec = GridSpec.GRID_6X6,
+                    targetClues = clues,
+                    difficultyTier = tier,
+                    maxHints = hints,
+                    rewardPoints = 115 + n * 4
+                )
+            )
+        }
 
-        // Cấp 4: Siêu Trí Tuệ (8-10 tuổi) -> 9x9 (3x3 boxes)
-        add(LevelSpec(25, AgeGroup.GENIUS, 1, "Thế giới 9×9 (Dễ)", GridSpec.GRID_9X9, 48, DifficultyTier.EASY, 5, 210))
-        add(LevelSpec(26, AgeGroup.GENIUS, 2, "Đủ 9 người bạn (Dễ)", GridSpec.GRID_9X9, 44, DifficultyTier.EASY, 4, 225))
-        add(LevelSpec(27, AgeGroup.GENIUS, 3, "Vườn Dâu Tây (Dễ)", GridSpec.GRID_9X9, 40, DifficultyTier.EASY, 4, 240))
-        add(LevelSpec(28, AgeGroup.GENIUS, 4, "Thử thách 9×9 (Vừa)", GridSpec.GRID_9X9, 36, DifficultyTier.MEDIUM, 3, 260))
-        add(LevelSpec(29, AgeGroup.GENIUS, 5, "Chiến binh Logic (Vừa)", GridSpec.GRID_9X9, 34, DifficultyTier.MEDIUM, 3, 280))
-        add(LevelSpec(30, AgeGroup.GENIUS, 6, "Bậc thầy Gấu Trúc (Vừa)", GridSpec.GRID_9X9, 32, DifficultyTier.MEDIUM, 2, 300))
-        add(LevelSpec(31, AgeGroup.GENIUS, 7, "Đỉnh cao Trí Tuệ (Khó)", GridSpec.GRID_9X9, 28, DifficultyTier.HARD, 2, 340))
-        add(LevelSpec(32, AgeGroup.GENIUS, 8, "Vương miện Sudoku (Khó)", GridSpec.GRID_9X9, 26, DifficultyTier.HARD, 1, 400))
+        val geniusTitles = listOf(
+            "Thế giới 9×9", "Đủ 9 người bạn", "Vườn Dâu Tây", "Khởi đầu Siêu Trí Tuệ",
+            "Chín hành tinh xanh", "Học viện Logic", "Dải ngân hà rực rỡ", "Vườn hoa chín sắc",
+            "Mèo Trắng thông thái", "Gấu Trúc điềm tĩnh", "Thử thách 9×9 (Vừa)", "Chiến binh Logic",
+            "Bậc thầy Gấu Trúc", "Mật mã cầu vồng", "Pháo đài pha lê", "Chinh phục bầu trời",
+            "Đảo Dâu Tây kỳ bí", "Hội đồng chín bạn", "Bản đồ trí nhớ", "Mê cung bất tận",
+            "Đấu trí đỉnh cao", "Sức mạnh tư duy", "Vượt qua giới hạn", "Ngôi sao phương Đông",
+            "Thiên tài Sudoku", "Đỉnh cao Trí Tuệ", "Chiến thắng bản thân", "Chìa khóa kim cương",
+            "Huyền thoại 9×9", "Vương miện Sudoku"
+        )
+        for (n in 1..30) {
+            val clues = when {
+                n <= 4 -> 48
+                n <= 8 -> 44
+                n <= 12 -> 40
+                n <= 16 -> 37
+                n <= 20 -> 34
+                n <= 24 -> 31
+                n <= 28 -> 28
+                else -> 26
+            }
+            val tier = when {
+                n <= 10 -> DifficultyTier.EASY
+                n <= 22 -> DifficultyTier.MEDIUM
+                else -> DifficultyTier.HARD
+            }
+            val hints = when {
+                tier == DifficultyTier.EASY -> 4
+                tier == DifficultyTier.MEDIUM -> 3
+                n <= 26 -> 2
+                else -> 1
+            }
+            add(
+                LevelSpec(
+                    id = 90 + n,
+                    ageGroup = AgeGroup.GENIUS,
+                    levelNumberInGroup = n,
+                    titleVi = "${geniusTitles[n - 1]} (${tier.labelVi})",
+                    gridSpec = GridSpec.GRID_9X9,
+                    targetClues = clues,
+                    difficultyTier = tier,
+                    maxHints = hints,
+                    rewardPoints = 200 + n * 7
+                )
+            )
+        }
     }
 
     fun levelById(id: Int): LevelSpec? = curatedLevels.find { it.id == id }
@@ -175,7 +315,7 @@ object ProgressCatalog {
             }
         }
         return LevelSpec(
-            id = 1000 + playIndex,
+            id = 10000 + playIndex,
             ageGroup = ageGroup,
             levelNumberInGroup = playIndex,
             titleVi = "Đề ngẫu nhiên ${spec.displayName} (${difficultyTier.labelVi})",

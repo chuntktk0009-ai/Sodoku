@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.animals.CharacterMood
 import com.example.animals.ChibiCatalog
+import com.example.progress.ProgressCatalog
 import com.example.storage.UserProgressSnapshot
 import com.example.ui.components.ChibiAvatarWithMood
 import com.example.ui.components.ModeToggleSwitch
@@ -313,7 +314,7 @@ fun HomeScreen(
             ) {
                 HomeMenuCard(
                     title = "Chọn Cấp Độ",
-                    subtitle = "${snapshot.completedLevelsCount}/32 màn",
+                    subtitle = "${snapshot.completedLevelsCount}/${ProgressCatalog.curatedLevels.size} màn",
                     icon = Icons.Rounded.GridView,
                     accent = MintMeadow,
                     bgColor = PastelMintSurface,

@@ -38,9 +38,12 @@ class ChiBiSudokuRobolectricTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `all 9 chibi characters and 32 levels exist`() {
+    fun `all 9 chibi characters and 120 levels (30 per age group) exist`() {
         assertEquals(9, ChibiCatalog.allCharacters.size)
-        assertTrue(ProgressCatalog.curatedLevels.size >= 30)
+        assertEquals(120, ProgressCatalog.curatedLevels.size)
+        com.example.progress.AgeGroup.entries.forEach { group ->
+            assertEquals(30, ProgressCatalog.curatedLevels.count { it.ageGroup == group })
+        }
         val context = ApplicationProvider.getApplicationContext<Context>()
         ChibiCatalog.allCharacters.forEach { ch ->
             assertNotNull(context.resources.getDrawable(ch.drawableRes, null))
@@ -59,7 +62,7 @@ class ChiBiSudokuRobolectricTest {
             GameViewModel.Factory(repo, sound)
         )[GameViewModel::class.java]
 
-        val level = ProgressCatalog.levelById(9)!! // 4x4 Explorer level
+        val level = ProgressCatalog.levelById(31)!! // 4x4 Explorer level 1
         vm.startNewPuzzleDirectly(level)
 
         // Pump main looper & wait for background puzzle generator + Room save

@@ -107,7 +107,7 @@ fun ProgressScreen(
                             ) {
                                 ProgressStatItem("Tổng Sao", "${snapshot.totalStars} ⭐", SunnyChickSoft)
                                 ProgressStatItem("Điểm Thưởng", "${snapshot.settings.totalPoints}", Color(0xFFFFEFE2))
-                                ProgressStatItem("Màn Đã Thắng", "${snapshot.completedLevelsCount}/32", PastelMintSurface)
+                                ProgressStatItem("Màn Đã Thắng", "${snapshot.completedLevelsCount}/${ProgressCatalog.curatedLevels.size}", PastelMintSurface)
                             }
                         }
                     }

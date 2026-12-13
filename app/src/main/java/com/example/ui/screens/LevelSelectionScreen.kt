@@ -124,6 +124,7 @@ fun LevelSelectionScreen(
                 }
             }
 
+            val groupCompleted = levelsInGroup.count { (snapshot.recordsByLevel[it.id]?.stars ?: 0) > 0 }
             // Group description banner
             Surface(
                 shape = RoundedCornerShape(20.dp),
@@ -133,11 +134,23 @@ fun LevelSelectionScreen(
                     .padding(horizontal = 16.dp, vertical = 6.dp)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    Text(
-                        text = "${selectedGroup.titleVi} (${selectedGroup.ageRangeVi})",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = CocoaInk
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "${selectedGroup.titleVi} (${selectedGroup.ageRangeVi})",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = CocoaInk,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = "$groupCompleted/${levelsInGroup.size} màn",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = StrawberryCoral
+                        )
+                    }
                     Text(
                         text = selectedGroup.subtitleVi,
                         style = MaterialTheme.typography.bodyMedium,
@@ -207,7 +220,7 @@ private fun LevelCard(
                 Box(contentAlignment = Alignment.Center) {
                     if (isUnlocked) {
                         Text(
-                            text = "${level.id}",
+                            text = "${level.levelNumberInGroup}",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = if (level.ageGroup == AgeGroup.BEGINNER) CocoaInk else Color.White

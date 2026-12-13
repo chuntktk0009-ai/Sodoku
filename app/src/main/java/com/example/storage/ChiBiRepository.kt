@@ -28,14 +28,10 @@ data class UserProgressSnapshot(
 
     fun isLevelUnlocked(levelId: Int): Boolean {
         if (levelId == 1) return true
-        if (recordsByLevel[levelId]?.stars ?: 0 > 0) return true
-        // Level 1 of each age group is accessible OR sequential unlock + star unlock
+        if ((recordsByLevel[levelId]?.stars ?: 0) > 0) return true
         val spec = ProgressCatalog.levelById(levelId) ?: return true
-        if (spec.levelNumberInGroup == 1) {
-            val zone = ProgressCatalog.worldZones.find { it.ageGroup == spec.ageGroup }
-            if (zone != null && totalStars >= zone.requiredStars) return true
-        }
-        return levelId <= maxUnlockedLevelId
+        if (spec.levelNumberInGroup == 1) return true
+        return (recordsByLevel[levelId - 1]?.stars ?: 0) > 0
     }
 
     val unlockedCharacterIds: Set<Int>
@@ -48,21 +44,33 @@ data class UserProgressSnapshot(
         get() = buildSet {
             if (completedLevelsCount >= 1) add("stk_first_win")
             if (recordsByLevel.values.any { it.stars >= 3 }) add("stk_3_stars")
-            val c1Done = recordsByLevel.keys.count { it in 1..8 && (recordsByLevel[it]?.stars ?: 0) > 0 }
+            val c1Done = recordsByLevel.keys.count {
+                ProgressCatalog.levelById(it)?.ageGroup == AgeGroup.BEGINNER && (recordsByLevel[it]?.stars ?: 0) > 0
+            }
             if (c1Done >= 5) add("stk_c1_done")
-            if (recordsByLevel.keys.any { it in 9..16 && (recordsByLevel[it]?.stars ?: 0) > 0 }) add("stk_explorer")
+            if (recordsByLevel.keys.any {
+                ProgressCatalog.levelById(it)?.ageGroup == AgeGroup.EXPLORER && (recordsByLevel[it]?.stars ?: 0) > 0
+            }) add("stk_explorer")
             if (settings.numberModeWins >= 1) add("stk_number_wiz")
             if (settings.noHintWins >= 1) add("stk_no_hint")
-            if (recordsByLevel.keys.any { it in 17..24 && (recordsByLevel[it]?.stars ?: 0) > 0 }) add("stk_smart_6x6")
+            if (recordsByLevel.keys.any {
+                ProgressCatalog.levelById(it)?.ageGroup == AgeGroup.SMART && (recordsByLevel[it]?.stars ?: 0) > 0
+            }) add("stk_smart_6x6")
             if (totalStars >= 20) add("stk_20_stars")
-            if (recordsByLevel.keys.any { it in 25..32 && (recordsByLevel[it]?.stars ?: 0) > 0 }) add("stk_genius_9x9")
+            if (recordsByLevel.keys.any {
+                ProgressCatalog.levelById(it)?.ageGroup == AgeGroup.GENIUS && (recordsByLevel[it]?.stars ?: 0) > 0
+            }) add("stk_genius_9x9")
             if (settings.endlessWins >= 1) add("stk_endless")
             if (totalStars >= 40) add("stk_40_stars")
             if (totalStars >= 60) add("stk_master_all")
         }
 
     val nextSuggestedLevelId: Int
-        get() = activeGame?.levelId ?: maxUnlockedLevelId.coerceAtMost(ProgressCatalog.curatedLevels.last().id)
+        get() = activeGame?.levelId
+            ?: ProgressCatalog.curatedLevels
+                .firstOrNull { (recordsByLevel[it.id]?.stars ?: 0) == 0 && isLevelUnlocked(it.id) }
+                ?.id
+            ?: 1
 
     fun badgeProgress(badgeId: String): Int = when (badgeId) {
         "bdg_levels_5", "bdg_levels_15" -> completedLevelsCount

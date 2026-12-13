@@ -85,7 +85,7 @@ fun ChiBiSudokuApp(container: ChiBiAppContainer) {
                     navController.navigate(Routes.gameRoute(levelId = level.id, continueSaved = false))
                 },
                 onGenerateEndless = { group, tier ->
-                    val endlessId = 1001 + snapshot.settings.endlessWins + (System.currentTimeMillis() % 500).toInt()
+                    val endlessId = 10001 + snapshot.settings.endlessWins + (System.currentTimeMillis() % 500).toInt()
                     navController.navigate(
                         Routes.gameRoute(
                             levelId = endlessId,

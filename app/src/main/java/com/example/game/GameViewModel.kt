@@ -217,7 +217,7 @@ class GameViewModel(
         ProgressCatalog.levelById(levelId)?.let { return it }
         val group = runCatching { AgeGroup.valueOf(customGroupCode) }.getOrDefault(AgeGroup.EXPLORER)
         val tier = runCatching { DifficultyTier.valueOf(customTierName) }.getOrDefault(DifficultyTier.EASY)
-        return ProgressCatalog.createEndlessLevel(group, tier, playIndex = (levelId - 1000).coerceAtLeast(1))
+        return ProgressCatalog.createEndlessLevel(group, tier, playIndex = (levelId - 10000).coerceAtLeast(1))
     }
 
     private suspend fun restoreSavedGame(saved: ActiveGameEntity) {
@@ -227,7 +227,7 @@ class GameViewModel(
         val baseSpec = ProgressCatalog.levelById(saved.levelId) ?: LevelSpec(
             id = saved.levelId,
             ageGroup = ageGroup,
-            levelNumberInGroup = (saved.levelId - 1000).coerceAtLeast(1),
+            levelNumberInGroup = (saved.levelId - 10000).coerceAtLeast(1),
             titleVi = saved.levelTitle,
             gridSpec = gridSpec,
             targetClues = saved.fixedCsv.toBooleanArrayCsv().count { it },

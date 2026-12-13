@@ -6,11 +6,11 @@
 - **Hai chế độ chơi đồng bộ tức thì:**
   - **Thú cưng (Animal Mode):** 9 nhân vật hoạt hình chibi (Gà con, Thỏ hồng, Gấu nâu, Cáo cam, Ếch xanh, Voi xanh, Mèo trắng, Gấu trúc, Dâu tây).
   - **Số 1 2 3 (Number Mode):** Bàn phím số tích hợp trong ứng dụng, chuyển đổi tức thì ngay giữa ván chơi mà không mất dữ liệu hay ô đang chọn.
-- **4 nhóm cấp độ (32 màn khởi đầu + tự động sinh đề vô tận):**
-  - Cấp 1 (4–5 tuổi): Bảng 2×2 & 3×3 Latin
-  - Cấp 2 (5–6 tuổi): Bảng 4×4 (vùng 2×2)
-  - Cấp 3 (6–8 tuổi): Bảng 6×6 (vùng 2×3)
-  - Cấp 4 (8–10 tuổi): Bảng 9×9 (vùng 3×3) với độ khó Dễ, Vừa, Khó
+- **4 nhóm cấp độ (120 màn chơi — 30 màn mỗi chế độ + tự động sinh đề vô tận):**
+  - Cấp 1 (4–5 tuổi): 30 màn bảng 2×2 & 3×3 Latin
+  - Cấp 2 (5–6 tuổi): 30 màn bảng 4×4 (vùng 2×2)
+  - Cấp 3 (6–8 tuổi): 30 màn bảng 6×6 (vùng 2×3)
+  - Cấp 4 (8–10 tuổi): 30 màn bảng 9×9 (vùng 3×3) với độ khó Dễ, Vừa, Khó
 - **Sudoku Engine thực thụ:** Sinh đề bằng thuật toán Backtracking + MRV, kiểm tra tính duy nhất của lời giải, đánh giá độ khó và gợi ý logic (Naked Single, Hidden Single, Backtracking).
 - **An toàn 100% cho trẻ em:** Hoàn toàn offline, không quảng cáo, không đăng nhập, không thu thập dữ liệu, có cổng toán học cho Phụ huynh.
 

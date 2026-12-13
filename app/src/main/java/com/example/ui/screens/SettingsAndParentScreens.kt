@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.progress.ProgressCatalog
 import com.example.progress.SupportMode
 import com.example.storage.UserProgressSnapshot
 import com.example.ui.components.KawaiiTopBar
@@ -386,7 +387,7 @@ fun ParentAreaScreen(
                                 color = CocoaInk
                             )
                             Text(
-                                text = "Đã hoàn thành ${snapshot.completedLevelsCount}/32 màn • Tổng ${snapshot.totalStars} sao • ${snapshot.settings.totalPoints} điểm thưởng • ${snapshot.unlockedCharacterIds.size}/9 thú cưng.",
+                                text = "Đã hoàn thành ${snapshot.completedLevelsCount}/${ProgressCatalog.curatedLevels.size} màn • Tổng ${snapshot.totalStars} sao • ${snapshot.settings.totalPoints} điểm thưởng • ${snapshot.unlockedCharacterIds.size}/9 thú cưng.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = CocoaInk
                             )
@@ -443,7 +444,7 @@ fun ParentAreaScreen(
                     Button(
                         onClick = {
                             onUnlockAllLevels()
-                            statusMessage = "Đã mở khóa toàn bộ 32 màn chơi để bé trải nghiệm!"
+                            statusMessage = "Đã mở khóa toàn bộ ${ProgressCatalog.curatedLevels.size} màn chơi để bé trải nghiệm!"
                         },
                         shape = RoundedCornerShape(18.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = SkyElephantBlue),
@@ -454,7 +455,7 @@ fun ParentAreaScreen(
                     ) {
                         Icon(Icons.Rounded.LockOpen, contentDescription = null, tint = Color.White)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Mở Khóa Tất Cả 32 Màn", color = Color.White)
+                        Text("Mở Khóa Tất Cả ${ProgressCatalog.curatedLevels.size} Màn", color = Color.White)
                     }
 
                     OutlinedButton(

@@ -34,9 +34,17 @@ jobs:
           fi
           echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
-          mkdir -p "$SDK_DIR/licenses"
-          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n8933bad161af4178b1185d1a37fbf41ea5269c55\nd56f5187479451eabf01fb78af6dfcb131a6481e\n" > "$SDK_DIR/licenses/android-sdk-license"
-          printf "\n84831b9409646a918e30573bab4c9c91346d8abd\n504667f4c0de7af1a06de9f4b1727b84351f2910\n" > "$SDK_DIR/licenses/android-sdk-preview-license"
+          if [ -w "$SDK_DIR" ] || [ -w "$SDK_DIR/licenses" ]; then
+            mkdir -p "$SDK_DIR/licenses"
+            printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n8933bad161af4178b1185d1a37fbf41ea5269c55\nd56f5187479451eabf01fb78af6dfcb131a6481e\n" > "$SDK_DIR/licenses/android-sdk-license"
+            printf "\n84831b9409646a918e30573bab4c9c91346d8abd\n504667f4c0de7af1a06de9f4b1727b84351f2910\n" > "$SDK_DIR/licenses/android-sdk-preview-license"
+          elif command -v sudo >/dev/null 2>&1; then
+            sudo mkdir -p "$SDK_DIR/licenses"
+            printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n8933bad161af4178b1185d1a37fbf41ea5269c55\nd56f5187479451eabf01fb78af6dfcb131a6481e\n" | sudo tee "$SDK_DIR/licenses/android-sdk-license" >/dev/null
+            printf "\n84831b9409646a918e30573bab4c9c91346d8abd\n504667f4c0de7af1a06de9f4b1727b84351f2910\n" | sudo tee "$SDK_DIR/licenses/android-sdk-preview-license" >/dev/null
+          else
+            echo "WARNING: Cannot write to $SDK_DIR/licenses; assuming pre-accepted licenses"
+          fi
           echo "Using Android SDK at: $SDK_DIR"
 
       - name: Prepare CI debug keystore (gitignored locally)
@@ -69,9 +77,13 @@ jobs:
       - name: 2. Validate Gradle Wrapper
         id: wrapper
         run: |
-          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
-            echo "gradle-wrapper.jar missing, regenerating via system gradle..."
-            gradle wrapper --gradle-version 9.3.1
+          if [ ! -f ./gradlew ] || [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            echo "Gradle wrapper files missing, generating cleanly in /tmp..."
+            rm -rf /tmp/gradle_wrap && mkdir -p /tmp/gradle_wrap
+            (cd /tmp/gradle_wrap && touch settings.gradle && gradle wrapper --gradle-version 9.3.1)
+            mkdir -p gradle/wrapper
+            cp -f /tmp/gradle_wrap/gradlew ./gradlew
+            cp -f /tmp/gradle_wrap/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.jar
           fi
           chmod +x ./gradlew
           ./gradlew --version --no-daemon
